@@ -16,12 +16,12 @@ This project is not affiliated with or endorsed by Anthropic.
 
 | Page | What it covers | Status |
 |---|---|---|
-| Data (`guide/data.md`) | Finding, filtering and mixing training text | TODO |
+| [Data](guide/data.md) | Finding, filtering and mixing training text | Ready |
 | [Tokenizers](guide/tokenizers.md) | Turning text into tokens, and choosing a vocabulary | Ready |
-| Architectures (`guide/architectures.md`) | The model itself, from the basic transformer up | TODO |
-| Optimizers (`guide/optimizers.md`) | How the weights are updated during training | TODO |
-| Scaling (`guide/scaling.md`) | How model size, data and compute relate | TODO |
-| Tools (`guide/tools.md`) | AI models and tools that can help, open-weight ones first | TODO |
+| [Architectures](guide/architectures.md) | The model itself, from the basic transformer up | Ready |
+| [Optimizers](guide/optimizers.md) | How the weights are updated during training | Ready |
+| [Scaling](guide/scaling.md) | How model size, data and compute relate | Ready |
+| [Tools](guide/tools.md) | AI models and tools that can help, open-weight ones first | Ready |
 
 ## How to contribute
 
