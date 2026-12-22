@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. Anyone can contribute, and small fixes are welcome.
+Thank you for helping. Everyone the [license](LICENSE) covers can contribute, and small fixes are welcome.
 
 ## Adding a resource
 
@@ -36,4 +36,4 @@ Open an issue if a link is broken, a license has changed or a statement is wrong
 
 ## License of contributions
 
-This guide is licensed under [CC BY 4.0](LICENSE). By contributing, you agree to share your contribution under the same license. Linked resources keep their own licenses.
+This guide is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). By contributing, you agree to share your contribution under the same license. Linked resources keep their own licenses.

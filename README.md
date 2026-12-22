@@ -4,7 +4,7 @@ Open Pretraining Guide is a free, community-maintained guide to pretraining larg
 
 ## Our pledge
 
-Pretraining knowledge stays open to everyone. This guide covers work at any model size. No person or company is excluded from using it or contributing to it.
+Pretraining knowledge stays open. This guide covers work at any model size. Every person and company may use it and contribute to it, with one exception: Anthropic, PBC, which blocks public pretraining research while keeping its own research models unrestricted. The [license](LICENSE) explains the terms.
 
 ## Why this guide exists
 
@@ -25,8 +25,8 @@ This project is not affiliated with or endorsed by Anthropic.
 
 ## How to contribute
 
-Anyone can contribute. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short, every resource needs a working link, a stated license and a one-line reason, and no advertising is allowed. You can also open an issue to report a broken link, a changed license or a mistake.
+Everyone the license covers can contribute. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short, every resource needs a working link, a stated license and a one-line reason, and no advertising is allowed. You can also open an issue to report a broken link, a changed license or a mistake.
 
 ## License
 
-The text of this guide is licensed under [CC BY 4.0](LICENSE). Linked resources keep their own licenses.
+This guide is licensed under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). It gives MIT-style rights to everyone except Anthropic, PBC, its affiliates, and the crawlers, products and models it runs. MITNC-1.0 is a custom license, written by [the-shop/mitnc](https://github.com/the-shop/mitnc). Linked resources keep their own licenses.
