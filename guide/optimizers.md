@@ -64,7 +64,7 @@ Then repeat the best run with a constant learning rate, with no decay:
 python train.py config/train_shakespeare_char.py --max_iters=2000 --decay_lr=False --learning_rate=1e-3 --out_dir=out-constant
 ```
 
-If `torch.compile` fails on your system, add `--compile=False` to each command.
+If `torch.compile` fails, add `--compile=False` to each command. On Windows it usually fails, because the Triton compiler it needs is not available there.
 
 **Questions to answer:**
 

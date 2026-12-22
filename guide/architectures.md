@@ -75,7 +75,7 @@ python train.py config/train_shakespeare_char.py --n_layer=12 --n_head=8 --n_emb
 python train.py config/train_shakespeare_char.py --n_layer=3 --n_head=8 --n_embd=512 --out_dir=out-wide
 ```
 
-If `torch.compile` fails on your system, add `--compile=False` to each command.
+If `torch.compile` fails, add `--compile=False` to each command. On Windows it usually fails, because the Triton compiler it needs is not available there.
 
 **Questions to answer:**
 

@@ -52,7 +52,9 @@ All links and licenses were checked on 22 December 2026.
 
 **Goal:** use the FineWeb-Edu quality classifier to score web pages, and see what a quality filter keeps and removes.
 
-**What you need:** one consumer GPU with CUDA, and Python. The classifier is small (about 110 million parameters). The script streams documents, so it does not download the full dataset.
+**What you need:** one consumer GPU with CUDA, and Python. The classifier is small (about 110 million parameters). The script streams documents, so it does not download the full dataset. On an RTX 4070 Laptop GPU (8 GB), the script took about 2.5 minutes.
+
+**Content warning:** raw web text includes adult, offensive and spam content. The script prints the lowest-scoring page, which may be explicit.
 
 **Model:** [HuggingFaceFW/fineweb-edu-classifier](https://huggingface.co/HuggingFaceFW/fineweb-edu-classifier), licensed under Apache-2.0. It gives each page a score from 0 to 5. FineWeb-Edu kept pages with a rounded score of 3 or more.
 

@@ -53,7 +53,7 @@ python train.py config/train_shakespeare_char.py --max_iters=2000 --lr_decay_ite
 python train.py config/train_shakespeare_char.py --max_iters=2000 --lr_decay_iters=2000 --n_layer=4 --n_head=4 --n_embd=384 --out_dir=out-w384
 ```
 
-If `torch.compile` fails on your system, add `--compile=False` to each command.
+If `torch.compile` fails, add `--compile=False` to each command. On Windows it usually fails, because the Triton compiler it needs is not available there.
 
 For each run, write down the parameter count that nanoGPT prints at the start and the best validation loss. Plot log(loss) against log(parameters), and fit a straight line, for example with `numpy.polyfit`.
 
