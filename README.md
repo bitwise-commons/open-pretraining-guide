@@ -1,6 +1,6 @@
 # Open Pretraining Guide
 
-Open Pretraining Guide is a free, community-maintained guide to pretraining large language models (LLMs). It is for developers, students and researchers who are new to pretraining and want to learn it with open code, papers and data. Each topic page explains the basics in plain English. It lists open resources with their licenses, and it suggests a first exercise you can run on one consumer GPU.
+Open Pretraining Guide is a free, community-maintained guide to pretraining large language models (LLMs). It is for developers, students and researchers who are new to pretraining and want to learn it with open code, papers and data. Each topic page explains the basics in plain English. It works through examples, lists open resources with their licenses, and offers exercises from beginner to advanced that run on one consumer GPU. New to all of this? Start with the [learning path](guide/learning-path.md).
 
 ## Our pledge
 
@@ -14,14 +14,20 @@ This project is not affiliated with or endorsed by Anthropic.
 
 ## Contents
 
-| Page | What it covers | Status |
-|---|---|---|
-| [Data](guide/data.md) | Finding, filtering and mixing training text | Ready |
-| [Tokenizers](guide/tokenizers.md) | Turning text into tokens, and choosing a vocabulary | Ready |
-| [Architectures](guide/architectures.md) | The model itself, from the basic transformer up | Ready |
-| [Optimizers](guide/optimizers.md) | How the weights are updated during training | Ready |
-| [Scaling](guide/scaling.md) | How model size, data and compute relate | Ready |
-| [Tools](guide/tools.md) | AI models and tools that can help, open-weight ones first | Ready |
+| Page | What it covers |
+|---|---|
+| [Learning path](guide/learning-path.md) | A suggested order for the pages and exercises, from no background |
+| [Tokenizers](guide/tokenizers.md) | Turning text into tokens, and choosing a vocabulary |
+| [Architectures](guide/architectures.md) | The model itself, from the basic transformer up |
+| [Optimizers](guide/optimizers.md) | How the weights are updated during training |
+| [Hardware](guide/hardware.md) | Memory, speed, cost and good habits when training |
+| [Evaluation](guide/evaluation.md) | Loss, benchmarks and how to read the numbers |
+| [Scaling](guide/scaling.md) | How model size, data and compute relate |
+| [Data](guide/data.md) | Finding, filtering and mixing training text |
+| [Tools](guide/tools.md) | AI models and tools that can help, open-weight ones first |
+| [Glossary](guide/glossary.md) | Short definitions of the terms used in this guide |
+
+Every exercise that shows a result was run in December 2026, on a laptop with an RTX 4070 Laptop GPU (8 GB).
 
 ## How to contribute
 

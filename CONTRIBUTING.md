@@ -13,6 +13,13 @@ Every resource must meet these rules:
 
 If you cannot find a license, do not add the resource. Open an issue instead, so others can help check it.
 
+## Adding an exercise
+
+1. **Run it yourself first.** It must work on one consumer GPU with 8 GB of memory, or on a CPU.
+2. **Say what you ran it on.** Give the GPU and how long it took. If you show a result, it must be one you got.
+3. **Mark the level.** Beginner, intermediate or advanced, with a goal and questions to answer.
+4. **Use open data and models.** State their licenses, as for resources.
+
 ## Reporting a problem
 
 Open an issue if a link is broken, a license has changed or a statement is wrong. Include a source for the correction if you can.
@@ -26,7 +33,6 @@ Open an issue if a link is broken, a license has changed or a statement is wrong
 ## Style
 
 - Use plain English and short sentences.
-- Do not use em dashes.
 - Use Markdown only. This repo has no website, scripts or CI.
 
 ## Opening a pull request

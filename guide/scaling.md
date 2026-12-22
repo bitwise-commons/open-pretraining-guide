@@ -14,6 +14,32 @@ Scaling laws are useful because large runs are expensive. You train many small m
 - **Hyperparameter transfer.** The best learning rate often changes with model size. Methods such as µP (maximal update parametrization) aim to let you tune a small model and reuse its settings on a large one.
 - **Parallelism.** Large models do not fit on one GPU. Training them means splitting the work across many GPUs, which is a field of its own.
 
+## A worked example: counting compute
+
+A common estimate for training compute is:
+
+**compute ≈ 6 × parameters × training tokens**
+
+The 6 comes from the work done for each parameter and each token: about 2 operations in the forward pass and about 4 in the backward pass. The result is measured in FLOPs (floating point operations).
+
+Take the Shakespeare baseline from the [architectures exercise](architectures.md#exercise-1-beginner-deep-or-wide):
+
+- Parameters: 10.65 million.
+- Tokens: 5,000 steps × 16,384 tokens per step = 81.9 million tokens.
+- Compute: 6 × 10.65 million × 81.9 million ≈ 5.2 × 10¹⁵ FLOPs.
+
+Now compare with the Chinchilla rule of thumb of about 20 tokens per parameter. For 10.65 million parameters, that is about 213 million tokens. But the Shakespeare training set has only about 1 million tokens. So the baseline reads the same text about 82 times. That is why its validation loss starts to rise after step 1,750: the model runs out of new text and starts to memorise.
+
+The same formula shows why large models are expensive. A 1 billion parameter model trained on 20 billion tokens needs 6 × 10⁹ × 2 × 10¹⁰ = 1.2 × 10²⁰ FLOPs. The [hardware page](hardware.md) turns that into GPU time.
+
+## Common mistakes
+
+- **Fitting a line to too few points.** Four points can look straight by chance. Use more sizes if you can.
+- **Using one learning rate for every size.** The best learning rate usually changes with size. A fixed one can bend your curve.
+- **Counting parameters differently.** Some papers leave out the embedding parameters. Say which count you use.
+- **Mixing up overfitting and scaling.** If your largest model overfits a small dataset, its point measures the data limit, not the model.
+- **Extrapolating too far.** A line fitted from 1 million to 10 million parameters says little about 10 billion.
+
 ## Resources
 
 All links and licenses were checked on 22 December 2026.
@@ -38,11 +64,13 @@ All links and licenses were checked on 22 December 2026.
 | [Pythia](https://arxiv.org/abs/2304.01373) (2023) | CC BY-SA 4.0 | Describes the Pythia suite and how to use it to study training. |
 | [Tensor Programs V](https://arxiv.org/abs/2203.03466) (2022) | arXiv non-exclusive license (free to read, not openly licensed) | The paper behind µP and tuning hyperparameters on small models. |
 
-## First exercise: fit your own scaling curve
+## Exercises
+
+### Exercise 1 (beginner): fit your own scaling curve
 
 **Goal:** train four small models of different widths, plot their loss against their size, and fit a line.
 
-**What you need:** one consumer GPU and Python. Set up nanoGPT and the Shakespeare data as in the [architectures exercise](architectures.md#first-exercise-deep-or-wide).
+**What you need:** one consumer GPU and Python. Set up nanoGPT and the Shakespeare data as in [architectures exercise 1](architectures.md#exercise-1-beginner-deep-or-wide).
 
 Train four models with 4 layers and growing width. Keep everything else the same:
 
@@ -65,4 +93,84 @@ For each run, write down the parameter count that nanoGPT prints at the start an
 
 **A note on limits:** this exercise is far too small for real scaling laws. It teaches the method. Real studies use many more sizes, more data and a tuned learning rate for each size.
 
-**Next step:** nanoGPT uses the same learning rate for every width. Repeat the exercise with the learning rate tuned for each width, as in the [optimizers exercise](optimizers.md#first-exercise-find-a-good-learning-rate), and see whether your line changes.
+### Exercise 2 (beginner): scaling in real models
+
+**Goal:** measure loss across real models of different sizes, and across one model's training, without training anything.
+
+The Pythia models were all trained on the same data in the same order, and each has checkpoints from throughout training. This lets you see scaling in real models with only a GPU and some downloads.
+
+**What you need:** one consumer GPU and about 4.5 GB of downloads. The text is nanoGPT's Shakespeare file (`data/shakespeare_char/input.txt`, from architectures exercise 1).
+
+```
+pip install torch transformers
+```
+
+Save this as `pythia.py` next to `input.txt` and run `python pythia.py`:
+
+```python
+import math
+import torch
+from transformers import AutoModelForCausalLM, AutoTokenizer
+
+text = open("input.txt", encoding="utf-8").read()  # nanoGPT's Shakespeare file
+tok = AutoTokenizer.from_pretrained("EleutherAI/pythia-70m")
+ids = tok(text, return_tensors="pt").input_ids[0, : 8 * 2048].view(8, 2048).to("cuda")
+n_bytes = len(tok.decode(ids.flatten()).encode("utf-8"))
+
+def evaluate(size, step):
+    name = f"EleutherAI/pythia-{size}"
+    model = AutoModelForCausalLM.from_pretrained(name, revision=f"step{step}").to("cuda").eval()
+    with torch.no_grad():
+        loss = sum(model(row[None], labels=row[None]).loss.item() for row in ids) / len(ids)
+    bpb = loss * ids[:, 1:].numel() / n_bytes / math.log(2)  # bits per byte
+    params = sum(p.numel() for p in model.parameters()) / 1e6
+    print(f"{size:5} {params:6.0f}M params  step {step:6}  loss {loss:.3f}  bits/byte {bpb:.3f}")
+
+for size in ("70m", "160m", "410m"):   # sizes, all fully trained
+    evaluate(size, 143000)
+for step in (1000, 8000, 33000):        # one size, earlier checkpoints
+    evaluate("160m", step)
+```
+
+When we ran it, the models scored:
+
+| Model | Step | Loss | Bits per byte |
+|---|---|---|---|
+| Pythia-70M | 143,000 (final) | 3.976 | 1.747 |
+| Pythia-160M | 143,000 (final) | 3.631 | 1.596 |
+| Pythia-410M | 143,000 (final) | 3.233 | 1.421 |
+| Pythia-160M | 1,000 | 4.532 | 1.991 |
+| Pythia-160M | 8,000 | 3.742 | 1.644 |
+| Pythia-160M | 33,000 | 3.628 | 1.594 |
+
+Each larger model is clearly better. The 160M model's loss had almost stopped improving on this text by step 33,000.
+
+**Questions to answer:**
+
+1. Plot log(loss) against log(parameters) for the three sizes. Is it close to a straight line?
+2. How much of the final improvement had the 160M model made by step 8,000?
+3. Pythia was trained on the Pile, which includes books. Could some of this Shakespeare text be in its training data? How would that change what you measured?
+4. Compare the bits per byte with your Shakespeare model from architectures exercise 1. Why can you compare bits per byte across these models, but not their loss?
+
+### Exercise 3 (advanced): tune a small model, reuse its settings
+
+**Goal:** test whether the best learning rate stays the same as a model gets wider.
+
+1. Take two widths from exercise 1, such as 128 and 384.
+2. For each width, sweep the learning rate as in [optimizers exercise 1](optimizers.md#exercise-1-beginner-find-a-good-learning-rate).
+3. Is the best learning rate the same for both? With nanoGPT's default setup, it usually is not.
+4. Read the [µP repository](https://github.com/microsoft/mup) and its "coord check". Try applying µP to nanoGPT, then repeat the sweep. Does the best learning rate now stay closer?
+
+## Further reading
+
+| Resource | License | Why it is useful |
+|---|---|---|
+| [Scaling Data-Constrained Language Models](https://arxiv.org/abs/2305.16264) (2023) | arXiv non-exclusive license (free to read, not openly licensed) | Measures what happens when you run out of unique data and repeat it. |
+| [Beyond Chinchilla-Optimal](https://arxiv.org/abs/2401.00448) (2023) | arXiv non-exclusive license (free to read, not openly licensed) | Adds the cost of running the model to the scaling laws, which favours smaller models trained for longer. |
+| [Language models scale reliably with over-training and on downstream tasks](https://arxiv.org/abs/2403.08540) (2024) | CC BY 4.0 | Shows that scaling laws still work for models trained past the compute-optimal point. |
+| [A Spectral Condition for Feature Learning](https://arxiv.org/abs/2310.17813) (2023) | CC BY 4.0 | A simpler explanation of how to scale settings with width, related to µP. |
+| [OLMo 2](https://arxiv.org/abs/2501.00656) (2024) | CC BY 4.0 | A fully open model family, with training logs and checkpoints, and a detailed account of keeping training stable. |
+| [PaLM](https://arxiv.org/abs/2204.02311) (2022) | CC BY 4.0 | Introduced the "model FLOPs utilisation" measure used on the hardware page, and describes training across thousands of chips. |
+| [The Ultra-Scale Playbook](https://huggingface.co/spaces/nanotron/ultrascale-playbook) | Apache-2.0 | A long, illustrated guide to training across many GPUs, with experiments. |
+| [Epoch AI: data on AI models](https://epoch.ai/data/ai-models) | CC BY 4.0 | A database of published models with their sizes, training data and compute. |
+| [pretrain-index](https://github.com/Sudhendra/pretrain-index) | CC0 1.0 | A large index of pretraining techniques with primary sources, for when you want to go deeper. |
